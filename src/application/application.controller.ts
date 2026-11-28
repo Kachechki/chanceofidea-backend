@@ -164,6 +164,7 @@ export class ApplicationController {
         repositoryName: entity.project.repositoryName,
         status: entity.project.status,
         title: entity.project.title,
+        readiness: entity.project.readiness
       },
     }));
   }

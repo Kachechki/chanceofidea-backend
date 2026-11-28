@@ -87,6 +87,7 @@ export class ProjectController {
       category: project.category,
       createdAt: project.createdAt,
       description: project.description,
+      readiness: project.readiness,
       owner: {
         id: project.owner.id,
         avatarUrl: project.owner.avatarUrl,

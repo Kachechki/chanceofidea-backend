@@ -27,7 +27,7 @@ export class ProjectEntity {
   status: ProjectStatusEnum;
 
   @Column({ type: "float" })
-  readiness?: number;
+  readiness: number;
 
   @Column()
   description: string;

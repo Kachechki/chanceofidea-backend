@@ -1,5 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { IsDate, IsEnum, IsOptional, IsString, IsUUID } from "class-validator";
+import {
+  IsDate,
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsUUID,
+} from "class-validator";
 
 import { ProjectStatusEnum } from "../enums/ProjectStatus.enum";
 import { UserDto } from "./User.dto";
@@ -37,6 +44,13 @@ export class ProjectDto {
   })
   @IsString()
   description: string;
+
+  @ApiProperty({
+    description: "How ready is your project in %",
+    example: 0.5,
+  })
+  @IsNumber()
+  readiness: number;
 
   @ApiPropertyOptional({
     description: "Name of the project's GitHub repository",
