@@ -56,7 +56,7 @@ export class ApplicationService implements IApplicationService {
       const project = await manager.getRepository(ProjectEntity).findOneOrFail({
         where: { id: data.projectId },
         relations: { owner: true },
-        lock: { mode: "pessimistic_write" },
+        lock: { mode: "pessimistic_write", tables: ["ProjectEntity"] },
       });
 
       const applicationRepository = manager.getRepository(ApplicationEntity);
