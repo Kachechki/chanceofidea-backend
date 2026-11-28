@@ -53,11 +53,13 @@ export class ApplicationService implements IApplicationService {
   async create(data: ICreateApplication, userId: string): Promise<void> {
     const result = await this.dataSource.transaction(async (manager) => {
       // Serialize application creation for this project.
-      const project = await manager.getRepository(ProjectEntity).findOneOrFail({
-        where: { id: data.projectId },
-        relations: { owner: true },
-        lock: { mode: "pessimistic_write", tables: ["ProjectEntity"] },
-      });
+      const project = await manager
+        .getRepository(ProjectEntity)
+        .createQueryBuilder("project")
+        .leftJoinAndSelect("project.owner", "owner")
+        .where("project.id = :id", { id: data.projectId })
+        .setLock("pessimistic_write", undefined, ["project"])
+        .getOneOrFail();
 
       const applicationRepository = manager.getRepository(ApplicationEntity);
       const userRepository = manager.getRepository(UserEntity);
@@ -66,12 +68,16 @@ export class ApplicationService implements IApplicationService {
         where: { id: userId },
         relations: { projects: true },
       });
-      if (!user) throw new NotFoundException("User not found");
 
-      if (user.projects.map((project) => project.id).includes(data.projectId))
+      if (!user) {
+        throw new NotFoundException("User not found");
+      }
+
+      if (user.projects.some((p) => p.id === data.projectId)) {
         throw new BadRequestException(
           "User cannot submit an application to himself",
         );
+      }
 
       const count = await applicationRepository.count({
         where: {
@@ -112,7 +118,9 @@ export class ApplicationService implements IApplicationService {
       return { application, applicant: user, project };
     });
 
-    if (!result.application.id) throw new InternalServerErrorException();
+    if (!result.application.id) {
+      throw new InternalServerErrorException();
+    }
 
     await this.notificationService.create({
       topic: "New application",
