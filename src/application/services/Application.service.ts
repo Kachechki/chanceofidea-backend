@@ -55,11 +55,11 @@ export class ApplicationService implements IApplicationService {
       // Serialize application creation for this project.
       const project = await manager
         .getRepository(ProjectEntity)
-        .createQueryBuilder("project")
-        .leftJoinAndSelect("project.owner", "owner")
-        .where("project.id = :id", { id: data.projectId })
-        .setLock("pessimistic_write", undefined, ["project"])
-        .getOneOrFail();
+        .findOneOrFail({
+          where: { id: data.projectId },
+          relations: { owner: true },
+          lock: { mode: "pessimistic_write" },
+        });
 
       const applicationRepository = manager.getRepository(ApplicationEntity);
       const userRepository = manager.getRepository(UserEntity);
