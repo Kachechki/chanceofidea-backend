@@ -147,6 +147,23 @@ export class AuthService implements IAuthService {
 
     if (!isValid) throw new UnauthorizedException("The code is incorrect");
 
+    let existingUser;
+    try {
+      existingUser = await this.userService.findByEmail(data.email);
+    } catch (err) {
+      if (err! instanceof NotFoundException) throw err;
+    }
+
+    if (existingUser) {
+      await this.redisService.del(`email-verification:${data.email}`);
+
+      return this.jwtService.sign({
+        id: existingUser.id,
+        githubVerified: existingUser.githubVerified,
+        role: existingUser.role,
+      });
+    }
+
     const settingsId = await this.settingsService.createDefault();
 
     const userId = await this.userService.save({
