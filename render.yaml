@@ -50,15 +50,3 @@ services:
 
       - key: REDIS_PASSWORD
         sync: false
-
-      - key: REDIS_CACHE_HOST
-        sync: false
-
-      - key: REDIS_CACHE_PORT
-        sync: false
-
-      - key: REDIS_CACHE_TLS
-        sync: false
-
-      - key: REDIS_CACHE_PASSWORD
-        sync: false
