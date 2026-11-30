@@ -29,6 +29,7 @@ import { CreateApplicationDto } from "../dto/CreateApplication.dto";
 import { AcceptRejectApplicationDto } from "../dto/AcceptRejectApplication.dto";
 import { RejectApplicationDto } from "../dto/RejectApplication.dto";
 import { ApplicationDto } from "../dto/Application.dto";
+import { GithubVerifiedGuard } from "../auth/guards/GithubVerified.guard";
 
 @ApiTags("Applications")
 @ApiBearerAuth()
@@ -70,7 +71,7 @@ export class ApplicationController {
   }
 
   @Post("accept")
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, GithubVerifiedGuard)
   @ApiOperation({ summary: "Accept a project application" })
   @ApiOkResponse({
     description: "Application accepted successfully",

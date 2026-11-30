@@ -7,11 +7,14 @@ import {
   Query,
   Req,
   Res,
+  UseGuards,
 } from "@nestjs/common";
 import { AuthService } from "./services/Auth.service";
 import type { Response, Request } from "express";
 import { StartEmailAuthDto } from "../dto/StartEmailAuth.dto";
 import { FinishEmailAuthDto } from "../dto/FinishEmailAuth.dto";
+import { AuthGuard } from "./guards/Auth.guard";
+import { IRequestWithRefresh } from "../types/RequestWithRefresh.interface";
 
 @Controller("auth")
 export class AuthController {
@@ -79,5 +82,11 @@ export class AuthController {
       path: "/",
       maxAge: 7 * 24 * 3600 * 1000,
     });
+  }
+
+  @UseGuards(AuthGuard)
+  @Post("github-installed")
+  async githubInstalled(@Req() req: IRequestWithRefresh): Promise<void> {
+    
   }
 }

@@ -88,7 +88,7 @@ export class AuthService implements IAuthService {
       avatarUrl: profile.avatar_url,
       login: profile.login,
       githubId: profile.id,
-      githubVerified: true,
+      githubVerified: false,
       settingsId,
     });
 
@@ -99,7 +99,7 @@ export class AuthService implements IAuthService {
 
     return this.jwtService.sign({
       id: userId,
-      githubVerified: true,
+      githubVerified: false,
       role: UserRoleEnum.USER,
     });
   }

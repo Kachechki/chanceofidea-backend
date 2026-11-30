@@ -55,11 +55,11 @@ export class ApplicationService implements IApplicationService {
       // Serialize application creation for this project.
       const project = await manager
         .getRepository(ProjectEntity)
-        .findOneOrFail({
-          where: { id: data.projectId },
-          relations: { owner: true },
-          lock: { mode: "pessimistic_write" },
-        });
+        .createQueryBuilder("project")
+        .leftJoinAndSelect("project.owner", "owner")
+        .where("project.id = :id", { id: data.projectId })
+        .setLock("pessimistic_write", undefined, ["project"])
+        .getOneOrFail();
 
       const applicationRepository = manager.getRepository(ApplicationEntity);
       const userRepository = manager.getRepository(UserEntity);
@@ -224,7 +224,7 @@ export class ApplicationService implements IApplicationService {
     if (!transferSession.id) throw new InternalServerErrorException();
 
     await this.notificationService.create({
-      topic: "Applicatoin accepted",
+      topic: "Application accepted",
       body: `Your application for adopting ${transferSession.project.repositoryName} has been accepted!`,
       type: NotificationTypeEnum.APPLICATION_ACCEPTED,
       recieverId: transferSession.applicant.id,
