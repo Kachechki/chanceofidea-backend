@@ -14,7 +14,7 @@ import type { Response, Request } from "express";
 import { StartEmailAuthDto } from "../dto/StartEmailAuth.dto";
 import { FinishEmailAuthDto } from "../dto/FinishEmailAuth.dto";
 import { AuthGuard } from "./guards/Auth.guard";
-import { IRequestWithRefresh } from "../types/RequestWithRefresh.interface";
+import { type IRequestWithRefresh } from "../types/RequestWithRefresh.interface";
 
 @Controller("auth")
 export class AuthController {
@@ -87,6 +87,6 @@ export class AuthController {
   @UseGuards(AuthGuard)
   @Post("github-installed")
   async githubInstalled(@Req() req: IRequestWithRefresh): Promise<void> {
-    
+
   }
 }
