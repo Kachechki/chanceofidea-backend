@@ -104,6 +104,10 @@ export class NotifiactionService implements INotifiactionService {
   private async transferFinishedHandler(payload: ITransferResultsPayload) {
     const transferSession = await this.transferSessionService.findById(
       payload.transferSessionId,
+      {
+        applicant: true,
+        project: true,
+      },
     );
 
     const data = {
