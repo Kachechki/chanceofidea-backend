@@ -10,7 +10,7 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { AuthService } from "./services/Auth.service";
-import type { Response, Request } from "express";
+import type { Request, Response } from "express";
 import { StartEmailAuthDto } from "../dto/StartEmailAuth.dto";
 import { FinishEmailAuthDto } from "../dto/FinishEmailAuth.dto";
 import { AuthGuard } from "./guards/Auth.guard";
@@ -86,7 +86,17 @@ export class AuthController {
 
   @UseGuards(AuthGuard)
   @Post("github-installed")
-  async githubInstalled(@Req() req: IRequestWithRefresh): Promise<void> {
+  async githubInstalled(@Req() req: IRequestWithRefresh, @Res({passthrough: true}) res: Response): Promise<void> {
+    const jwt = await this.authService.verifyGithub(req.user.id);
 
+    res.set({ "x-access-token": jwt.access });
+
+    res.cookie("refresh", jwt.refresh, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 7 * 24 * 3600 * 1000,
+    });
   }
 }

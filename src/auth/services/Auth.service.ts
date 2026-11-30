@@ -22,6 +22,7 @@ interface IAuthService {
   refresh(refresh: string): Promise<IJwtPair>;
   startEmailAuth(email: string): Promise<void>;
   finishEmailAuth(data: IFinishEmailAuthData): Promise<IJwtPair>;
+  verifyGithub(userId: string): Promise<IJwtPair>;
 }
 
 @Injectable()
@@ -178,6 +179,20 @@ export class AuthService implements IAuthService {
       id: userId,
       githubVerified: false,
       role: UserRoleEnum.USER,
+    });
+  }
+
+  async verifyGithub(userId: string): Promise<IJwtPair> {
+    const user = await this.userService.findById(userId);
+
+    user.githubVerified = true;
+
+    await this.userService.save(user);
+
+    return await this.jwtService.sign({
+      githubVerified: true,
+      id: user.id,
+      role: user.role,
     });
   }
 }
