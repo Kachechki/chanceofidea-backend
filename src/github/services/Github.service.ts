@@ -252,10 +252,12 @@ This document was generated automatically upon confirmation of the successful re
     if (event === "installation") {
       const login = body.installation.account.login;
 
-      console.log(body)
+      console.log(body);
+      console.log(login);
 
       if (body.action === "created" || body.action === "deleted") {
         const user = await this.userService.findByLogin(login);
+        console.log(user);
 
         user.githubVerified = body.action === "created";
 
