@@ -64,6 +64,7 @@ export class UserService implements IUserService {
         email: data.email ?? undefined,
         settingsId: data.settingsId ?? undefined,
         passedOnboarding: data.passedOnboarding ?? undefined,
+        githubVerified: data.githubVerified ?? undefined,
       })
     ).id;
   }

@@ -247,13 +247,8 @@ This document was generated automatically upon confirmation of the successful re
 
     const event = req.headers["x-github-event"];
 
-    console.log("GitHub event:", event);
-
     if (event === "installation") {
       const login = body.installation.account.login;
-
-      console.log(body);
-      console.log(login);
 
       if (body.action === "created" || body.action === "deleted") {
         const user = await this.userService.findByLogin(login);
