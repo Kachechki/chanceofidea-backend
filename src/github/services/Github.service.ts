@@ -1,4 +1,9 @@
-import { BadRequestException, forwardRef, Inject, Injectable, NotAcceptableException } from "@nestjs/common";
+import {
+  forwardRef,
+  Inject,
+  Injectable,
+  UnauthorizedException,
+} from "@nestjs/common";
 import { Octokit } from "octokit";
 import { EventEmitter2, OnEvent } from "@nestjs/event-emitter";
 
@@ -9,12 +14,15 @@ import { GithubAccessService } from "../../auth/services/GithubAccess.service";
 import { TransferSessionService } from "../../transfer-session/services/TransferSession.service";
 import { ProjectStatusEnum } from "../../enums/ProjectStatus.enum";
 import { type ITransferResultsPayload } from "../../types/TransferResultsPayload.interface";
+import { Request } from "express";
+import { ConfigService } from "@nestjs/config";
 
 interface IGithubService {
   fetchRepositories(ownerId: string): Promise<IGithubRepository[]>;
   startGithubHandover(payload: ITransferResultsPayload): Promise<void>;
   validateRepositry(data: IValidateRepositroy): Promise<boolean>;
   finishGithubHandover(payload: ITransferResultsPayload): Promise<void>;
+  webhookHandler(req: Request, body: any): Promise<void>;
 }
 
 @Injectable()
@@ -25,6 +33,7 @@ export class GithubService implements IGithubService {
     @Inject(forwardRef(() => TransferSessionService))
     private readonly transferSessionService: TransferSessionService,
     private readonly eventEmitter: EventEmitter2,
+    private readonly configService: ConfigService
   ) {}
 
   private createOctokit(accessToken: string): Octokit {
@@ -209,5 +218,18 @@ This document was generated automatically upon confirmation of the successful re
     await this.eventEmitter.emitAsync("transfer.finished", {
       transferSessionId: payload.transferSessionId,
     });
+  }
+
+  async webhookHandler(req: Request, body: any): Promise<void> {
+    if (req.headers["X-Github-Signature-256"] != this.configService.getOrThrow<string>("github.webhookSecret"))
+      throw new UnauthorizedException("Invalid GitHub signature")
+
+    if (req.headers["X-Github-Event"] == "installation" && body.action == "created") {
+      const user = await this.userService.findByLogin(body.installation.login);
+
+      user.githubVerified = true
+
+      await this.userService.save(user)
+    }
   }
 }

@@ -99,7 +99,8 @@ export class ProjectController {
           prefferedLocale: project.owner.settings.prefferedLocale,
           theme: project.owner.settings.theme,
         },
-        onboardingPassed: project.owner.onboardingPassed
+        onboardingPassed: project.owner.onboardingPassed,
+        githubVerified: project.owner.githubVerified
       },
       repositoryName: project.repositoryName,
       status: project.status,

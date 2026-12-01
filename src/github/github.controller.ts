@@ -1,9 +1,10 @@
-import { Controller, Get, Req, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Post, Req, UseGuards } from "@nestjs/common";
 import { AuthGuard } from "../auth/guards/Auth.guard";
 import { type IRequestWithRefresh } from "../types/RequestWithRefresh.interface";
 import { GithubService } from "./services/Github.service";
 import { GithubRepositoryDto } from "../dto/GithubRepository.dto";
 import { ApiResponse } from "@nestjs/swagger";
+import { type Request } from "express";
 
 @Controller("github")
 export class GithubController {
@@ -20,5 +21,11 @@ export class GithubController {
     @Req() req: IRequestWithRefresh,
   ): Promise<GithubRepositoryDto[]> {
     return await this.githubService.fetchRepositories(req.user.id);
+  }
+
+  @UseGuards(AuthGuard)
+  @Post("webhook")
+  async githubWebhook(@Req() req: Request, @Body() body: any): Promise<void> {
+    await this.githubService.webhookHandler(req, body)
   }
 }

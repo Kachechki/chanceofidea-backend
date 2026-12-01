@@ -111,4 +111,10 @@ export class UserDto {
     type: () => ReportDto,
   })
   reports?: ReportDto;
+
+  @ApiProperty({
+    description: "Whether a user has installed our GitHub App or not",
+    example: true,
+  })
+  githubVerified: boolean;
 }

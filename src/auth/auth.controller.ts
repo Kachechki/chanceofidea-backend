@@ -83,20 +83,4 @@ export class AuthController {
       maxAge: 7 * 24 * 3600 * 1000,
     });
   }
-
-  @UseGuards(AuthGuard)
-  @Post("github-installed")
-  async githubInstalled(@Req() req: IRequestWithRefresh, @Res({passthrough: true}) res: Response): Promise<void> {
-    const jwt = await this.authService.verifyGithub(req.user.id);
-
-    res.set({ "x-access-token": jwt.access });
-
-    res.cookie("refresh", jwt.refresh, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "lax",
-      path: "/",
-      maxAge: 7 * 24 * 3600 * 1000,
-    });
-  }
 }

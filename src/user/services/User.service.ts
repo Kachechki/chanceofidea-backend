@@ -24,6 +24,10 @@ interface IUserService {
   passOnboarding(userId: string): Promise<void>;
   report(userId: string): Promise<void>;
   becomeAdmin(userId: string, code: string): Promise<IJwtPair>;
+  findByLogin(
+    login: string,
+    relations?: FindOptionsRelations<UserEntity>,
+  ): Promise<UserEntity>;
 }
 
 @Injectable()
@@ -115,5 +119,15 @@ export class UserService implements IUserService {
       githubVerified: user.githubVerified,
       role: user.role,
     });
+  }
+
+  async findByLogin(
+    login: string,
+    relations?: FindOptionsRelations<UserEntity>,
+  ): Promise<UserEntity> {
+    const user = await this.repository.findOne({ where: { login }, relations });
+    if (!user) throw new NotFoundException();
+
+    return user;
   }
 }

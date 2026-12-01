@@ -63,6 +63,7 @@ export class UserController {
       email: user.email ?? undefined,
       settings: user.settings ?? undefined,
       onboardingPassed: user.onboardingPassed,
+      githubVerified: user.githubVerified,
     };
   }
 

@@ -150,6 +150,7 @@ export class ApplicationController {
         createdAt: entity.applicant.createdAt,
         login: entity.applicant.login,
         onboardingPassed: entity.applicant.onboardingPassed,
+        githubVerified: entity.applicant.githubVerified,
       },
       createdAt: entity.createdAt,
       status: entity.status,
@@ -165,7 +166,7 @@ export class ApplicationController {
         repositoryName: entity.project.repositoryName,
         status: entity.project.status,
         title: entity.project.title,
-        readiness: entity.project.readiness
+        readiness: entity.project.readiness,
       },
     }));
   }
@@ -199,6 +200,7 @@ export class ApplicationController {
         createdAt: entity.applicant.createdAt,
         login: entity.applicant.login,
         onboardingPassed: entity.applicant.onboardingPassed,
+        githubVerified: entity.applicant.githubVerified,
       },
       createdAt: entity.createdAt,
       status: entity.status,
