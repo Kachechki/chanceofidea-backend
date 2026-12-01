@@ -33,7 +33,7 @@ export class GithubService implements IGithubService {
     @Inject(forwardRef(() => TransferSessionService))
     private readonly transferSessionService: TransferSessionService,
     private readonly eventEmitter: EventEmitter2,
-    private readonly configService: ConfigService
+    private readonly configService: ConfigService,
   ) {}
 
   private createOctokit(accessToken: string): Octokit {
@@ -221,15 +221,30 @@ This document was generated automatically upon confirmation of the successful re
   }
 
   async webhookHandler(req: Request, body: any): Promise<void> {
-    if (req.headers["X-Github-Signature-256"] != this.configService.getOrThrow<string>("github.webhookSecret"))
-      throw new UnauthorizedException("Invalid GitHub signature")
+    if (
+      req.headers["X-Github-Signature-256"] !=
+      this.configService.getOrThrow<string>("github.webhookSecret")
+    )
+      throw new UnauthorizedException("Invalid GitHub signature");
 
-    if (req.headers["X-Github-Event"] == "installation" && body.action == "created") {
-      const user = await this.userService.findByLogin(body.installation.login);
+    if (req.headers["X-Github-Event"] == "installation") {
+      if (body.action == "created") {
+        const user = await this.userService.findByLogin(
+          body.installation.login,
+        );
 
-      user.githubVerified = true
+        user.githubVerified = true;
 
-      await this.userService.save(user)
+        await this.userService.save(user);
+      } else if (body.action == "deleted") {
+        const user = await this.userService.findByLogin(
+          body.installation.login,
+        );
+
+        user.githubVerified = false;
+
+        await this.userService.save(user);
+      }
     }
   }
 }
