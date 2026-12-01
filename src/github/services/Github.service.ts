@@ -252,6 +252,8 @@ This document was generated automatically upon confirmation of the successful re
     if (event === "installation") {
       const login = body.installation.account.login;
 
+      console.log(body)
+
       if (body.action === "created" || body.action === "deleted") {
         const user = await this.userService.findByLogin(login);
 
