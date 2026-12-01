@@ -227,6 +227,9 @@ This document was generated automatically upon confirmation of the successful re
     )
       throw new UnauthorizedException("Invalid GitHub signature");
 
+    console.log(req.headers["X-Github-Event"]);
+    console.log(body);
+
     if (req.headers["X-Github-Event"] == "installation") {
       if (body.action == "created") {
         const user = await this.userService.findByLogin(
