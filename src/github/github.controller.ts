@@ -26,6 +26,7 @@ export class GithubController {
   @UseGuards(AuthGuard)
   @Post("webhook")
   async githubWebhook(@Req() req: Request, @Body() body: any): Promise<void> {
-    await this.githubService.webhookHandler(req, body)
+    console.log("a idk man whatever")
+    await this.githubService.webhookHandler(req, body);
   }
 }

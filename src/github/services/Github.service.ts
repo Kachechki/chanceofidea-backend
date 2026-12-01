@@ -221,6 +221,10 @@ This document was generated automatically upon confirmation of the successful re
   }
 
   async webhookHandler(req: Request, body: any): Promise<void> {
+    console.log(
+      req.headers["X-Github-Signature-256"] !=
+        this.configService.getOrThrow<string>("github.webhookSecret"),
+    );
     if (
       req.headers["X-Github-Signature-256"] !=
       this.configService.getOrThrow<string>("github.webhookSecret")
