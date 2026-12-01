@@ -11,6 +11,7 @@ dotenv.config();
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     instrument: ObserveInstrument,
+    rawBody: true,
   });
 
   app.useGlobalPipes(
@@ -35,7 +36,7 @@ async function bootstrap() {
       {
         type: "http",
         scheme: "bearer",
-       bearerFormat: "JWT",
+        bearerFormat: "JWT",
       },
       "main",
     )
