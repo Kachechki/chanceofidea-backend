@@ -23,7 +23,6 @@ export class GithubController {
     return await this.githubService.fetchRepositories(req.user.id);
   }
 
-  @UseGuards(AuthGuard)
   @Post("webhook")
   async githubWebhook(@Req() req: Request, @Body() body: any): Promise<void> {
     console.log("a idk man whatever")

@@ -2,6 +2,7 @@ import {
   forwardRef,
   Inject,
   Injectable,
+  RawBodyRequest,
   UnauthorizedException,
 } from "@nestjs/common";
 import { Octokit } from "octokit";
@@ -16,6 +17,7 @@ import { ProjectStatusEnum } from "../../enums/ProjectStatus.enum";
 import { type ITransferResultsPayload } from "../../types/TransferResultsPayload.interface";
 import { Request } from "express";
 import { ConfigService } from "@nestjs/config";
+import { createHmac, timingSafeEqual } from "crypto";
 
 interface IGithubService {
   fetchRepositories(ownerId: string): Promise<IGithubRepository[]>;
@@ -220,35 +222,40 @@ This document was generated automatically upon confirmation of the successful re
     });
   }
 
-  async webhookHandler(req: Request, body: any): Promise<void> {
-    console.log(
-      req.headers["X-Github-Signature-256"] !=
-        this.configService.getOrThrow<string>("github.webhookSecret"),
-    );
-    if (
-      req.headers["X-Github-Signature-256"] !=
-      this.configService.getOrThrow<string>("github.webhookSecret")
-    )
+  async webhookHandler(req: RawBodyRequest<Request>, body: any): Promise<void> {
+    const signature = req.headers["x-hub-signature-256"];
+
+    if (typeof signature !== "string") {
       throw new UnauthorizedException("Invalid GitHub signature");
+    }
 
-    console.log(req.headers["X-Github-Event"]);
-    console.log(body);
+    const secret = this.configService.getOrThrow<string>(
+      "github.webhookSecret",
+    );
 
-    if (req.headers["X-Github-Event"] == "installation") {
-      if (body.action == "created") {
-        const user = await this.userService.findByLogin(
-          body.installation.login,
-        );
+    const expected = `sha256=${createHmac("sha256", secret)
+      .update(req.rawBody!)
+      .digest("hex")}`;
 
-        user.githubVerified = true;
+    if (
+      !signature ||
+      signature.length !== expected.length ||
+      !timingSafeEqual(Buffer.from(signature), Buffer.from(expected))
+    ) {
+      throw new UnauthorizedException("Invalid GitHub signature");
+    }
 
-        await this.userService.save(user);
-      } else if (body.action == "deleted") {
-        const user = await this.userService.findByLogin(
-          body.installation.login,
-        );
+    const event = req.headers["x-github-event"];
 
-        user.githubVerified = false;
+    console.log("GitHub event:", event);
+
+    if (event === "installation") {
+      const login = body.installation.account.login;
+
+      if (body.action === "created" || body.action === "deleted") {
+        const user = await this.userService.findByLogin(login);
+
+        user.githubVerified = body.action === "created";
 
         await this.userService.save(user);
       }
